@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables (keep .env.example templates tracked)
+.env
+**/.env
+.env.local
+**/.env.local
+.env.*.local
+**/.env.*.local
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+frontend/dist/
+backend/dist/
+
+# Uploads (keep .gitkeep and seeded demo illustrations)
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/uploads/demo-*.svg
+
+# Local data store backup
+backend/data/db.json
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
