@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Cpu, RefreshCw, Sparkles, Database, Clock } from 'lucide-react';
 import { io } from 'socket.io-client';
-import { api } from '../services/api';
+import { api, SOCKET_URL } from '../services/api';
 import { StatusBadge } from '../components/StatusBadge';
 import type { AgentSummary, AgentLog } from '../types';
-
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
 export const AgentActivityPage: React.FC = () => {
   const [agents, setAgents] = useState<AgentSummary[]>([]);

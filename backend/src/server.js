@@ -20,9 +20,22 @@ const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware'
 const app = express();
 const server = http.createServer(app);
 
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests without Origin header (curl, Render health checks, server-to-server)
+    if (!origin) return callback(null, true);
+    const normalizedOrigin = origin.replace(/\/+$/, '');
+    if (config.allowedOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+    return callback(new Error('CORS origin not allowed'));
+  },
+  credentials: true,
+};
+
 const io = new Server(server, {
   cors: {
-    origin: [config.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin: config.allowedOrigins,
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
     credentials: true,
   },
@@ -47,12 +60,7 @@ app.use(
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
-app.use(
-  cors({
-    origin: [config.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
-    credentials: true,
-  })
-);
+app.use(cors(corsOptions));
 app.use(express.json({ limit: '4mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -97,8 +105,8 @@ async function startServer() {
     }
   }
 
-  server.listen(config.port, () => {
-    console.log(`[Server] ReuniteAI API listening on http://localhost:${config.port}`);
+  server.listen(config.port, '0.0.0.0', () => {
+    console.log(`[Server] ReuniteAI API listening on http://0.0.0.0:${config.port}`);
     console.log(
       `[AI] Mode: ${config.hasGemini ? `Live Gemini (${config.geminiModel})` : 'Fallback/Demo Mode'}`
     );
