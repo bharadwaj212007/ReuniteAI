@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
 const mongoose = require('mongoose');
+const config = require('../config/env');
 const { getMongoStatus } = require('../config/db');
 const User = require('../models/User');
 const { LostItem, FoundItem } = require('../models/Item');
@@ -18,7 +19,7 @@ function hasLocalBackupFile() {
   return fs.existsSync(DB_FILE);
 }
 
-function ensureLocalStoreLoaded({ allowSeed = true } = {}) {
+function ensureLocalStoreLoaded({ allowSeed = !config.hasMongo } = {}) {
   if (memoryStore) return memoryStore;
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -34,7 +35,11 @@ function ensureLocalStoreLoaded({ allowSeed = true } = {}) {
     }
   }
   if (!allowSeed) {
-    throw new Error('Local JSON backup file not found; refusing to initialize an empty store.');
+    const err = new Error(
+      'MongoDB Atlas is unavailable and no local JSON backup exists on this server.'
+    );
+    err.statusCode = 503;
+    throw err;
   }
   memoryStore = buildDemoSeedData();
   persistLocalStore();

@@ -18,6 +18,7 @@ const systemRoutes = require('./routes/systemRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 const corsOptions = {
@@ -28,7 +29,9 @@ const corsOptions = {
     if (config.allowedOrigins.includes(normalizedOrigin)) {
       return callback(null, true);
     }
-    return callback(new Error('CORS origin not allowed'));
+    const err = new Error('CORS origin not allowed');
+    err.statusCode = 403;
+    return callback(err);
   },
   credentials: true,
 };
@@ -65,6 +68,14 @@ app.use(express.json({ limit: '4mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use('/uploads', express.static(UPLOADS_DIR));
+
+app.get('/', (_req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'ReuniteAI Backend API',
+    health: '/api/health',
+  });
+});
 
 app.get('/api/health', (_req, res) => {
   const dbState = getDbState();
